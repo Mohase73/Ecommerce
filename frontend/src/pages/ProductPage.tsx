@@ -6,6 +6,7 @@ import { useApi } from '../utils/useApi';
 import type { Product, Variant } from '../types';
 import { discount, img, money, waLink } from '../utils/format';
 import { useCart, variantLabel } from '../context/CartContext';
+import { fill } from '../siteContent';
 import { useSettings } from '../context/SettingsContext';
 import ProductCard from '../components/ProductCard';
 import Countdown from '../components/Countdown';
@@ -25,7 +26,7 @@ function Accordion({ title, children, open: initial = false }: { title: string; 
 export default function ProductPage() {
   const { slug = '' } = useParams();
   const { data: p, loading, error } = useApi<Product>('Catalog|product', { slug });
-  const { settings } = useSettings();
+  const { settings, site } = useSettings();
   const { add } = useCart();
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
@@ -71,13 +72,13 @@ export default function ProductPage() {
   const stock = variants.length ? (selected ? selected.stock : null) : p.stock;
   const stockOf = (s: string | null, c: string | null) => variants.filter((v) => (s ? v.size === s : true) && (c ? v.color === c : true)).reduce((n, v) => n + v.stock, 0);
 
-  const addToCart = () => {
+  const addToCart = (buyNow = false) => {
     if (variants.length && !selected) {
       setHint(sizes.length && !size ? 'Choisissez une taille' : 'Choisissez une couleur');
       return;
     }
     if (!stock) return;
-    add(p, selected, qty);
+    add(p, selected, qty, buyNow);
   };
 
   const wa = waLink(settings.whatsapp, `Bonjour ${settings.storename}, je suis intéressé(e) par : ${p.name}${selected ? ' (' + variantLabel(selected) + ')' : ''} — ${money(price)}`);
@@ -148,15 +149,16 @@ export default function ProductPage() {
               <span>{qty}</span>
               <button onClick={() => setQty(Math.min(stock || 99, qty + 1))} aria-label="Plus"><Plus size={13} /></button>
             </div>
-            <button className="btn btn-dark" disabled={stock === 0} onClick={addToCart}>Ajouter au panier</button>
-            <a className="btn btn-ghost" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>
+            <button className="btn xc-go" disabled={stock === 0} onClick={() => addToCart(true)}>{site.product.buyNow}</button>
+            <button className="btn btn-ghost" disabled={stock === 0} onClick={() => addToCart()}>{site.product.addToCart}</button>
+            <a className="btn btn-ghost icon-only" href={wa} target="_blank" rel="noreferrer" aria-label="Commander sur WhatsApp" title="Commander sur WhatsApp"><MessageCircle size={15} /></a>
           </div>
           {hint && <p className="err small">{hint}</p>}
 
           <div className="accs">
             <Accordion title="Description" open><p>{p.description}</p>{p.sku && <p className="muted small">Réf. {selected?.sku || p.sku}</p>}</Accordion>
-            <Accordion title="Livraison & paiement"><p>Livraison en 24/48 h à {settings.address.split(',').pop()?.trim() || 'Ouagadougou'} et environs. {settings.freeshipping ? `Offerte dès ${money(settings.freeshipping)}, sinon ${money(settings.shippingfee)}.` : ''} Paiement à la livraison ou par mobile money.</p></Accordion>
-            <Accordion title="Retours"><p>Vous disposez de 7 jours pour changer d’avis. L’article doit être retourné dans son état d’origine.</p></Accordion>
+            <Accordion title="Livraison & paiement"><p>{fill(site.product.shipping, { livraison: money(settings.freeshipping), frais: money(settings.shippingfee) })}</p></Accordion>
+            <Accordion title="Retours"><p>{site.product.returns}</p></Accordion>
           </div>
         </div>
       </div>

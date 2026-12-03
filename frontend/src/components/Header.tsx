@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Headphones, LayoutGrid, Menu, Percent, Search, ShoppingBag, Sparkles, X, Zap } from 'lucide-react';
+import { ChevronDown, Headphones, LayoutGrid, Menu, Percent, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
-import { useMarketing } from '../context/MarketingContext';
 import { useApi } from '../utils/useApi';
 import type { Category } from '../types';
 import CategoryIcon from './CategoryIcon';
-import Countdown from './Countdown';
 
 export default function Header() {
   const { count, setOpen: openCart } = useCart();
-  const { settings } = useSettings();
-  const { data: mk } = useMarketing();
+  const { settings, site } = useSettings();
+  const h = site.header;
   const { data: categories } = useApi<Category[]>('Catalog|categories');
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState(false);
@@ -21,7 +19,6 @@ export default function Header() {
   const [q, setQ] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
-  const cat = new URLSearchParams(location.search).get('cat');
 
   useEffect(() => { setMenu(false); setMega(false); setMobileSearch(false); }, [location.pathname, location.search]);
 
@@ -30,10 +27,9 @@ export default function Header() {
     navigate(`/boutique${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`);
   };
 
-  const flash = mk.flash;
   const searchForm = (
     <form className="hsearch" onSubmit={submit} role="search">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un article, une marque, un rayon…" aria-label="Rechercher" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={h.search} aria-label="Rechercher" />
       {q && <button type="button" onClick={() => setQ('')} aria-label="Effacer"><X size={14} /></button>}
       <button type="submit" className="hsearch-go" aria-label="Lancer la recherche"><Search size={16} /></button>
     </form>
@@ -41,56 +37,47 @@ export default function Header() {
 
   return (
     <>
-      {(flash || settings.announcement) && (
-        <div className="topbar">
-          {flash ? (
-            <Link to={`/boutique?promo=${flash.id}`}><Zap size={13} /> {flash.name} : <b>-{flash.percent} %</b> · se termine dans <Countdown end={flash.dtend} compact /></Link>
-          ) : <span>{settings.announcement}</span>}
-        </div>
-      )}
+      {settings.announcement && location.pathname !== '/' && <div className="topbar"><span>{settings.announcement}</span></div>}
       <header className="header">
         <div className="header-main">
           <div className="header-row container">
             <button className="icon-link only-mobile" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X size={20} /> : <Menu size={20} />}</button>
             <Link to="/" className="logo" aria-label={`${settings.storename || 'Digital Store'} — accueil`}>
-              <img src="/logo-mark.png" alt="" />
-              <span>Digital <em>store</em></span>
+              {site.brand.logo && <img src={site.brand.logo} alt="" />}
+              <span>{site.brand.name1} <em>{site.brand.name2}</em></span>
             </Link>
+            <button className={`hcats only-desktop ${mega ? 'open' : ''}`} onClick={() => setMega(!mega)} aria-expanded={mega}><LayoutGrid size={15} /> {h.menuLabel} <ChevronDown size={14} /></button>
             <div className="only-desktop hsearch-wrap">{searchForm}</div>
             <div className="header-actions">
               <button className="icon-link only-mobile" onClick={() => setMobileSearch(!mobileSearch)} aria-label="Rechercher"><Search size={19} /></button>
-              <NavLink to="/contact" className="hlink only-desktop"><Headphones size={18} /><span><small>Besoin d’aide ?</small>Contact</span></NavLink>
+              {h.promos && <NavLink to="/boutique?sale=1" className="hlink only-desktop"><Percent size={18} /><span>{h.promosSmall && <small>{h.promosSmall}</small>}{h.promosLabel}</span></NavLink>}
+              {h.contact && <NavLink to="/contact" className="hlink only-desktop"><Headphones size={18} /><span>{h.contactSmall && <small>{h.contactSmall}</small>}{h.contactLabel}</span></NavLink>}
               <button className="cart-btn" onClick={() => openCart(true)} aria-label={`Panier, ${count} article(s)`}>
                 <ShoppingBag size={18} /><span className="only-desktop">Panier</span>{count > 0 && <span className="cart-count">{count}</span>}
               </button>
             </div>
           </div>
         </div>
-
-        <nav className="subnav only-desktop" onMouseLeave={() => setMega(false)}>
-          <div className="container subnav-row">
-            <button className={`subnav-all ${mega ? 'open' : ''}`} onClick={() => setMega(!mega)} onMouseEnter={() => setMega(true)}><LayoutGrid size={15} /> Rayons <ChevronDown size={14} /></button>
-            <NavLink to="/boutique?sale=1" className={() => (location.search.includes('sale=1') ? 'active promo' : 'promo')}><Percent size={15} /> Promos</NavLink>
-            <NavLink to="/boutique?sort=new" className={() => (location.search.includes('sort=new') ? 'active' : '')}><Sparkles size={15} /> Nouveautés</NavLink>
-            <span className="subnav-sep" />
-            {categories?.map((c) => <Link key={c.id} to={`/boutique?cat=${c.slug}`} className={cat === c.slug ? 'active' : ''}><CategoryIcon name={c.icon} size={14} /> {c.name}</Link>)}
-          </div>
+        <div className="mega-wrap only-desktop" onMouseLeave={() => setMega(false)}>
           <AnimatePresence>
             {mega && (
-              <motion.div className="mega" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+              <motion.div className="mega" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
                 <div className="container mega-grid">
                   {categories?.map((c, i) => (
-                    <Link key={c.id} to={`/boutique?cat=${c.slug}`} className="mega-item">
-                      <span className={`mega-icon tint-${i % 9}`}><CategoryIcon name={c.icon} size={18} /></span>
-                      <span><b>{c.name}</b><small>{c.countproducts} articles</small></span>
-                    </Link>
+                    <motion.div key={c.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
+                      <Link to={`/boutique?cat=${c.slug}`} className="mega-item">
+                        <span className="mega-icon"><CategoryIcon name={c.icon} size={18} /></span>
+                        <span><b>{c.name}</b><small>{c.countproducts} articles</small></span>
+                      </Link>
+                    </motion.div>
                   ))}
-                  <Link to="/boutique" className="mega-item all"><span><b>Toute la boutique</b><small>Voir tous les articles →</small></span></Link>
+                  <Link to="/boutique?sort=new" className="mega-item"><span className="mega-icon"><Sparkles size={18} /></span><span><b>Nouveautés</b></span></Link>
+                  <Link to="/boutique" className="mega-item all"><span><b>Toute la boutique →</b></span></Link>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </nav>
+        </div>
 
         <AnimatePresence>
           {mobileSearch && (

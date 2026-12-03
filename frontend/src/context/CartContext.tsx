@@ -18,7 +18,10 @@ interface CartValue {
   items: CartItem[];
   count: number;
   total: number;
-  add: (p: Product, variant?: Variant | null, qty?: number) => void;
+  add: (p: Product, variant?: Variant | null, qty?: number, buyNow?: boolean) => void;
+  step: 'cart' | 'checkout';
+  setStep: (s: 'cart' | 'checkout') => void;
+  startCheckout: () => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   clear: () => void;
@@ -42,6 +45,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   });
   const [toast, setToast] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<'cart' | 'checkout'>('cart');
   const [coupon, setCouponState] = useState(() => localStorage.getItem('ds_coupon') || '');
   const setCoupon = (code: string) => {
     setCouponState(code);
@@ -60,7 +64,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     items,
     count: items.reduce((s, i) => s + i.qty, 0),
     total: items.reduce((s, i) => s + i.qty * i.price, 0),
-    add: (p, variant, qty = 1) => {
+    add: (p, variant, qty = 1, buyNow = false) => {
       const key = p.id + (variant?.id ? ':' + variant.id : '');
       const max = variant ? variant.stock : p.stock;
       const price = variant?.price ?? p.price;
@@ -70,6 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return [...prev, { key, productid: p.id, variantid: variant?.id || null, variant: variantLabel(variant) || null, slug: p.slug, name: p.name, image: p.image, price, qty: Math.min(max, qty), max }];
       });
       setToast(`${p.name}${variant ? ' (' + variantLabel(variant) + ')' : ''} ajouté au panier`);
+      setStep(buyNow ? 'checkout' : 'cart');
       setOpen(true);
     },
     setQty: (key, qty) => setItems((prev) => prev.map((i) => (i.key === key ? { ...i, qty: Math.max(1, Math.min(i.max || 99, qty)) } : i))),
@@ -78,10 +83,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     toast,
     open,
     setOpen,
+    step,
+    setStep,
+    startCheckout: () => { setStep('checkout'); setOpen(true); },
     coupon,
     setCoupon,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [items, toast, open, coupon]);
+  }), [items, toast, open, coupon, step]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

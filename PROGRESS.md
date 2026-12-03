@@ -57,7 +57,45 @@ Stack : **React (Vite + TypeScript)** · **Node.js 20** · **Total.js 5** · **P
 - [x] **15. Retour client n°9 : même disposition, nouvelles couleurs et animations (v9)** — 2026-12-03
   - Couleurs (toujours celles du logo) : base blanche, en-tête blanc avec logo d'origine, bandeau noir, noir pour la structure, dégradé bleu en accent ; vente flash sur fond noir avec bordure bleue lumineuse qui tourne ; pied de page clair.
   - Animations : cartes qui apparaissent en cascade avec effet « mise au point » (flou → net), zoom lent sur la bannière, titre de bannière qui se dévoile, point actif du carrousel qui se remplit, tuiles qui glissent depuis la droite, trait bleu qui se dessine sous les titres, chiffres du compte à rebours qui basculent, reflet sur les boutons, icônes qui pivotent au survol, soulignement animé du menu. Désactivées si l'appareil demande moins d'animations.
-- [ ] **16. Retours du client** — prochaines corrections
+- [x] **16. Retour client n°10 : ligne « Rayons / Promos / rayons » retirée de l'en-tête** — 2026-12-03
+  - En-tête sur une seule ligne : logo, bouton « Rayons » (ouvre le menu déroulant des rayons + Nouveautés + Toute la boutique), recherche, « Promos », « Contact », panier. Mobile inchangé (menu ☰).
+- [x] **17. Retour client n°11 : « Rayons » remplacé par « Catégories »** — 2026-12-03
+  - Bouton de l'en-tête « Catégories », titre d'accueil « Explorer les catégories », colonne du pied de page « Catégories », recherche « …une marque, une catégorie… ». L'admin garde son vocabulaire.
+- [x] **18. Retour client n°12 : nouvelle structure de la vente flash** — 2026-12-03
+  - Composant `FlashDeals.tsx` en 3 colonnes : annonce (fond noir, « -20 % » géant, compte à rebours, bouton), « L'offre du jour » en grand (photo, économie réalisée, jauge « déjà vendus », bouton) et liste des 4 offres suivantes (vignette, prix, jauge, bouton +) avec lien « + N autres offres ». Sur tablette, l'annonce passe au-dessus ; sur mobile, tout s'empile.
+- [x] **19. Retour client n°13 : suppression des doublons sur l'accueil** — 2026-12-03
+  - Vente flash : uniquement dans sa section (retirée du bandeau du haut et de la tuile à côté de la bannière).
+  - Bandeau du haut (livraison, paiement, retours) masqué sur l'accueil, où la barre d'avantages dit la même chose ; visible sur les autres pages.
+  - Tuile noire remplacée par « Commandez sur WhatsApp » ; code BIENVENUE10 seulement dans la tuile blanche (et le pop-up) : la 3ᵉ bannière devient « La mode de la saison » (base + seed).
+  - Section des deux bannières du bas supprimée (soldes maison déjà dans le carrousel, Nouveautés déjà en onglet).
+  - Les produits de la vente flash n'apparaissent plus dans les onglets Nouveautés / Meilleures ventes / Bonnes affaires.
+- [x] **20. Retour client n°14 : commande simplifiée (commande express)** — 2026-12-03
+  - Composant `ExpressCheckout.tsx` : on commande directement dans le panier latéral, sans changer de page. 3 champs : nom, téléphone (+226 pré-rempli, numéro local accepté et converti), quartier (ville en liste, Ouagadougou par défaut). Note et e-mail repliés ; code promo replié (« J'ai un code promo »). Total « à payer à la livraison » et bouton « Commander · total ».
+  - Client mémorisé : à la commande suivante, ses informations s'affichent dans un encadré (bouton crayon pour modifier) → un seul clic pour commander.
+  - Fiche produit : bouton « Commander maintenant » qui ouvre directement le formulaire ; « Ajouter au panier » en second ; WhatsApp en icône.
+  - Panier latéral : « Voir le panier » retiré, un seul bouton « Commander ». /commande et /panier utilisent la même commande express. Confirmation dans le panier (numéro, montant, lien WhatsApp).
+  - Testé de bout en bout (bureau + mobile), commandes de test supprimées.
+- [x] **21. Retour client n°15 : tout le site public modifiable depuis le back-office** — 2026-12-03
+  - Nouvelle page Admin → Configuration → **Site public** (`pages/admin/SiteEditor.tsx`), 6 onglets :
+    - Logo & en-tête : image du logo, nom en 2 mots, bouton du menu, texte de recherche, liens Promos / Contact (afficher + textes).
+    - Accueil : ordre et affichage des 5 sections (bannière, avantages, catégories, vente flash, produits), 2 tuiles (afficher + textes + code), avantages (icône, titre, texte ; ajouter / supprimer / réordonner), titre des catégories.
+    - Vente flash & produits : textes de la vente flash, nombre d'offres listées ; onglets produits (renommer, masquer, réordonner) et nombre de produits.
+    - Fiche produit & commande : textes des boutons, livraison, retours ; villes de livraison, titre, bouton, mention et message de remerciement.
+    - Pied de page : titres des colonnes, de l'inscription, lien admin. Page À propos : titres, présentation, engagements.
+  - Variables : {livraison}, {frais}, {n}, {telephone}, {nom}. Bouton « Texte d'origine » par bloc.
+  - Stockage : clé `site` (JSON) dans `tbl_setting`, action `Site|save` ; valeurs par défaut dans `frontend/src/siteContent.ts` (fusionnées avec ce qui est enregistré).
+  - Testé : modification dans l'admin → visible immédiatement sur le site ; contenu de test supprimé.
+- [x] **22. Retour client n°16 : nouveau pied de page** — 2026-12-03
+  - Bandeau noir « Les bons plans avant tout le monde » + inscription, à cheval sur le pied de page ; bloc marque avec boutons WhatsApp / Appeler et icônes des réseaux sociaux ; catégories sur 2 colonnes ; « Nous trouver » avec icônes et liens cliquables (tél., e-mail) ; barre du bas avec moyens de paiement et bouton « haut de page ».
+  - Modifiable dans Admin → Site public → Pied de page : titre et texte de l'inscription, moyens de paiement, liens Facebook / Instagram / TikTok / YouTube (icône affichée si rempli).
+- [x] **23. Retour client n°17 : vente flash réinventée (vitrine animée)** — 2026-12-03
+  - `FlashDeals.tsx` réécrit : bandeau défilant (produits + remises, pause au survol), titre + grand compte à rebours en cases + bouton « Voir toutes les offres », produit vedette en grand (photo, pastille de remise animée, prix en dégradé, économie, jauge « déjà vendus », Ajouter / Voir le produit) qui change automatiquement toutes les 5 s (pause au survol), vignettes cliquables avec barre de progression du temps.
+  - Admin → Site public → Vente flash : « Nombre de produits présentés » (2 à 10, 6 par défaut), étiquette sur la photo.
+- [x] **24. Retour client n°18 : nouvel habillage de la vente flash + infos entreprise dans le pied de page** — 2026-12-03
+  - Vente flash (même structure) en version claire : bandeau défilant noir, compte à rebours en cases bleues, photo posée sur un panneau en dégradé bleu, fiche produit sur fond blanc, vignettes encadrées (bleu pour l'active).
+  - Pied de page : bande d'informations avec logo + raison sociale, moyens de paiement avec icônes, informations légales (raison sociale, forme/capital, RCCM, IFU, siège, autre). Logo retiré de la colonne du haut (doublon) remplacé par « Une question avant d'acheter ? ».
+  - Infos entreprise modifiables dans Admin → Site public → Pied de page. ⚠ Valeurs de démonstration (RCCM / IFU fictifs) à remplacer par les vraies.
+- [ ] **25. Retours du client** — prochaines corrections
 
 ## Journal
 

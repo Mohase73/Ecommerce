@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ExternalLink, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Megaphone, Menu, Package, Percent, Search, Settings, ShoppingCart, Tag, Tags, Users, X } from 'lucide-react';
+import { ExternalLink, Globe, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Megaphone, Menu, Package, Percent, Search, Settings, ShoppingCart, Tag, Tags, Users, X } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import '../../admin.css';
 
@@ -10,7 +10,7 @@ const groups = [
   { title: 'Catalogue', items: [{ to: '/admin/produits', icon: Package, label: 'Produits' }, { to: '/admin/categories', icon: Tags, label: 'Catégories' }] },
   { title: 'Marketing', items: [{ to: '/admin/marketing/codes', icon: Tag, label: 'Codes promo' }, { to: '/admin/marketing/promotions', icon: Percent, label: 'Promotions' }, { to: '/admin/marketing/bannieres', icon: ImageIcon, label: 'Bannières & pop-up' }, { to: '/admin/marketing/campagnes', icon: Megaphone, label: 'Campagnes' }] },
   { title: 'Relation client', items: [{ to: '/admin/messages', icon: Inbox, label: 'Messages', badge: 'unread' }] },
-  { title: 'Configuration', items: [{ to: '/admin/parametres', icon: Settings, label: 'Paramètres' }] },
+  { title: 'Configuration', items: [{ to: '/admin/site', icon: Globe, label: 'Site public' }, { to: '/admin/parametres', icon: Settings, label: 'Paramètres' }] },
 ] as const;
 
 export default function AdminShell() {

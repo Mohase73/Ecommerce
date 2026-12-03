@@ -75,7 +75,7 @@ export default function Shop() {
           {promotion && <span className="shop-icon promo"><Zap size={22} /></span>}
           <div>
             <h1>{promotion ? promotion.name : sale ? 'Promotions' : current ? current.name : 'Toute la boutique'}</h1>
-            <p>{promotion ? <>-{promotion.percent} % sur la sélection · se termine dans <Countdown end={promotion.dtend} compact /></> : sale ? 'Nos meilleures offres du moment, à saisir vite.' : current ? current.description : 'Mode, maison, beauté, sport, high-tech et bien plus : toute notre sélection.'}</p>
+            {promotion && <p>-{promotion.percent} % · fin dans <Countdown end={promotion.dtend} compact /></p>}
           </div>
         </div>
         <div className="cat-strip">
@@ -144,7 +144,7 @@ export default function Shop() {
           {!loading && !products?.length && (
             <div className="empty">
               <h3>Aucun article ne correspond</h3>
-              <p>Essayez une autre recherche ou retirez des filtres.</p>
+              <p>Modifiez la recherche ou les filtres.</p>
               <button className="btn btn-dark" onClick={() => setParams(new URLSearchParams())}>Réinitialiser</button>
             </div>
           )}

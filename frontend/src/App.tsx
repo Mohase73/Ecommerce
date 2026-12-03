@@ -20,6 +20,7 @@ import ProductEdit from './pages/admin/ProductEdit';
 import Categories from './pages/admin/Categories';
 import Messages from './pages/admin/Messages';
 import Settings from './pages/admin/Settings';
+import SiteEditor from './pages/admin/SiteEditor';
 import Coupons from './pages/admin/Coupons';
 import Promotions from './pages/admin/Promotions';
 import Banners from './pages/admin/Banners';
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="categories" element={<Categories />} />
         <Route path="messages" element={<Messages />} />
         <Route path="parametres" element={<Settings />} />
+        <Route path="site" element={<SiteEditor />} />
         <Route path="marketing" element={<Navigate to="/admin/marketing/codes" replace />} />
         <Route path="marketing/codes" element={<Coupons />} />
         <Route path="marketing/promotions" element={<Promotions />} />

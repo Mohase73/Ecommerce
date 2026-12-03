@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Gift, RotateCcw, ShieldCheck, Truck, Wallet, Zap } from 'lucide-react';
+import { ArrowRight, Gift, MessageCircle } from 'lucide-react';
 import { useApi } from '../utils/useApi';
 import { useSettings } from '../context/SettingsContext';
 import { useMarketing } from '../context/MarketingContext';
@@ -9,8 +9,11 @@ import type { Category, Product } from '../types';
 import { img } from '../utils/format';
 import ProductCard from '../components/ProductCard';
 import HeroSlider from '../components/HeroSlider';
-import Countdown from '../components/Countdown';
+import FlashDeals from '../components/FlashDeals';
 import CategoryIcon from '../components/CategoryIcon';
+import PerkIcon from '../components/PerkIcon';
+import { fill, type SectionId } from '../siteContent';
+import { money } from '../utils/format';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -27,11 +30,11 @@ function Title({ children }: { children: React.ReactNode }) {
 const MotionLink = motion.create(Link);
 const tileV = { hide: { opacity: 0, x: 40 }, show: { opacity: 1, x: 0, transition: { duration: 0.7, ease } } };
 
-const TABS = [
-  { key: 'new', label: 'Nouveautés', query: { sort: 'new', limit: 10 } },
-  { key: 'popular', label: 'Meilleures ventes', query: { sort: 'popular', limit: 10 } },
-  { key: 'sale', label: 'Bonnes affaires', query: { sale: true, sort: 'popular', limit: 10 } },
-] as const;
+const QUERIES = {
+  new: { sort: 'new' },
+  popular: { sort: 'popular' },
+  sale: { sale: true, sort: 'popular' },
+} as const;
 
 function StaticHero() {
   const { settings } = useSettings();
@@ -49,56 +52,59 @@ function StaticHero() {
   );
 }
 
+/** Accueil : sections dans l'ordre et avec les textes choisis dans Admin → Site public. */
 export default function Home() {
-  const { settings } = useSettings();
+  const { settings, site } = useSettings();
+  const H = site.home;
   const { data: mk, ready } = useMarketing();
   const { data: categories } = useApi<Category[]>('Catalog|categories');
-  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('new');
-  const current = TABS.find((t) => t.key === tab)!;
-  const { data: products } = useApi<Product[]>('Catalog|products', current.query);
-  const sale = mk.promotions.find((p) => p.kind !== 'flash');
-  const code = mk.popup?.code || mk.slides.find((s) => s.code)?.code;
+  const tabs = H.products.tabs.filter((t) => t.on);
+  const [tabKey, setTab] = useState<string>('');
+  const tab = tabs.find((t) => t.key === tabKey) || tabs[0];
+  const count = Math.max(1, Math.min(30, H.products.count || 10));
+  const { data: all } = useApi<Product[]>('Catalog|products', { ...QUERIES[tab?.key || 'new'], limit: count + 10 });
+  const flashIds = new Set((mk.flash?.products || []).map((p) => p.id));
+  const products = all?.filter((p) => !flashIds.has(p.id)).slice(0, count);
+  const W = H.tiles.welcome, WA = H.tiles.whatsapp;
+  const code = W.code || mk.popup?.code || mk.slides.find((s) => s.code)?.code;
+  const vars = { livraison: money(settings.freeshipping), frais: money(settings.shippingfee) };
+  const sideOn = WA.on || W.on;
 
-  return (
-    <div className="home">
-      {/* 1. Bannière + deux tuiles d'offres */}
-      <section className="container hm-hero">
+  const sections: Record<SectionId, () => React.ReactNode> = {
+    hero: () => (
+      <section key="hero" className={`container hm-hero ${sideOn ? '' : 'solo'}`}>
         <div className="hm-main">{ready ? (mk.slides.length ? <HeroSlider slides={mk.slides} /> : <StaticHero />) : <div className="skeleton hm-skel" />}</div>
-        <motion.div className="hm-side" initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } } }}>
-          {mk.flash ? (
-            <MotionLink variants={tileV} to={`/boutique?promo=${mk.flash.id}`} className="hm-tile orange">
-              <span className="hm-tile-ico"><Zap size={18} /></span>
-              <small>Vente flash</small>
-              <b>Jusqu’à -{mk.flash.percent} %</b>
-              <Countdown end={mk.flash.dtend} compact />
-              <span className="hm-tile-go">J’en profite <ArrowRight size={13} /></span>
-            </MotionLink>
-          ) : (
-            <MotionLink variants={tileV} to="/boutique?sale=1" className="hm-tile orange">
-              <span className="hm-tile-ico"><Zap size={18} /></span><small>Bonnes affaires</small><b>Les promos du moment</b>
-              <span className="hm-tile-go">Voir <ArrowRight size={13} /></span>
-            </MotionLink>
-          )}
-          <MotionLink variants={tileV} to="/boutique" className="hm-tile navy">
-            <span className="hm-tile-ico"><Gift size={18} /></span>
-            <small>Nouveau client ?</small>
-            <b>{code ? <>-10 % avec le code <em>{code}</em></> : 'Livraison offerte dès 50 000 FCFA'}</b>
-            <span className="hm-tile-go">Commencer mes achats <ArrowRight size={13} /></span>
-          </MotionLink>
-        </motion.div>
+        {sideOn && (
+          <motion.div className="hm-side" initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } } }}>
+            {WA.on && (
+              <MotionLink variants={tileV} to="/contact" className="hm-tile orange" onClick={(e) => { if (settings.whatsapp) { e.preventDefault(); window.open(`https://wa.me/${settings.whatsapp}`, '_blank'); } }}>
+                <span className="hm-tile-ico"><MessageCircle size={18} /></span>
+                {WA.small && <small>{WA.small}</small>}
+                <b>{WA.title}</b>
+                <span className="hm-tile-phone">{settings.phone}</span>
+                <span className="hm-tile-go">{WA.cta} <ArrowRight size={13} /></span>
+              </MotionLink>
+            )}
+            {W.on && (
+              <MotionLink variants={tileV} to={W.url || '/boutique'} className="hm-tile navy">
+                <span className="hm-tile-ico"><Gift size={18} /></span>
+                {W.small && <small>{W.small}</small>}
+                <b>{W.title}{code && <> <em>{code}</em></>}</b>
+                <span className="hm-tile-go">{W.cta} <ArrowRight size={13} /></span>
+              </MotionLink>
+            )}
+          </motion.div>
+        )}
       </section>
-
-      {/* 2. Avantages */}
-      <section className="container hm-perks">
-        <div><Truck size={20} /><span><b>Livraison 24 h</b>Offerte dès {Number(settings.freeshipping || 50000).toLocaleString('fr-FR')} F</span></div>
-        <div><Wallet size={20} /><span><b>Paiement à la livraison</b>Espèces ou mobile money</span></div>
-        <div><RotateCcw size={20} /><span><b>Retours sous 7 jours</b>Simples et rapides</span></div>
-        <div><ShieldCheck size={20} /><span><b>Qualité garantie</b>Articles neufs et vérifiés</span></div>
+    ),
+    perks: () => H.perks.length > 0 && (
+      <section key="perks" className="container hm-perks" style={{ ["--n" as string]: H.perks.length } as React.CSSProperties}>
+        {H.perks.map((p, i) => <div key={i}><PerkIcon name={p.icon} /><span><b>{fill(p.title, vars)}</b>{p.text && fill(p.text, vars)}</span></div>)}
       </section>
-
-      {/* 3. Rayons en couleurs */}
-      <section className="container hm-block">
-        <div className="hm-head"><Title>Achetez par rayon</Title><Link to="/boutique" className="link-arrow">Toute la boutique <ArrowRight size={14} /></Link></div>
+    ),
+    categories: () => (
+      <section key="categories" className="container hm-block">
+        <div className="hm-head"><Title>{H.categories.title}</Title>{H.categories.link && <Link to="/boutique" className="link-arrow">{H.categories.link} <ArrowRight size={14} /></Link>}</div>
         <div className="hm-cats">
           {categories?.map((c, i) => (
             <MotionLink key={c.id} to={`/boutique?cat=${c.slug}`} className={`hm-cat tint-${i % 9}`} initial={{ opacity: 0, y: 24, rotate: -2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: i * 0.05, ease }}>
@@ -109,55 +115,23 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      {/* 4. Vente flash */}
-      {mk.flash && (
-        <section className="container hm-block">
-          <div className="hm-flash">
-            <div className="hm-flash-head">
-              <h2><Zap size={22} className="hm-zap" /> {mk.flash.name}</h2>
-              <div className="hm-flash-timer"><span>Se termine dans</span><Countdown end={mk.flash.dtend} /></div>
-              <Link to={`/boutique?promo=${mk.flash.id}`} className="btn btn-light btn-shine">Tout voir <ArrowRight size={14} /></Link>
-            </div>
-            <div className="product-rail">
-              {mk.flash.products?.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 5. Produits par onglets */}
-      <section className="container hm-block">
+    ),
+    flash: () => mk.flash && <FlashDeals key="flash" flash={mk.flash} />,
+    products: () => tab && (
+      <section key="products" className="container hm-block">
         <div className="hm-head">
           <div className="hm-tabs">
-            {TABS.map((t) => <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>{t.label}</button>)}
+            {tabs.map((t) => <button key={t.key} className={tab.key === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>{t.label}</button>)}
           </div>
-          <Link to="/boutique" className="link-arrow">Voir plus <ArrowRight size={14} /></Link>
+          {H.products.link && <Link to="/boutique" className="link-arrow">{H.products.link} <ArrowRight size={14} /></Link>}
         </div>
         <div className="product-grid five">
-          {!products && Array.from({ length: 10 }).map((_, i) => <div key={i} className="skeleton card-skeleton" />)}
+          {!products && Array.from({ length: count }).map((_, i) => <div key={i} className="skeleton card-skeleton" />)}
           {products?.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
         </div>
       </section>
+    ),
+  };
 
-      {/* 6. Deux bannières colorées */}
-      <section className="container hm-block hm-duo">
-        {sale ? (
-          <Link to={`/boutique?promo=${sale.id}`} className="hm-promo blue">
-            <small>Offre en cours · fin dans <Countdown end={sale.dtend} compact /></small>
-            <b>-{sale.percent} %</b><h3>{sale.name}</h3>
-            <span className="btn btn-light">J’en profite <ArrowRight size={14} /></span>
-          </Link>
-        ) : (
-          <Link to="/boutique?sale=1" className="hm-promo blue"><small>Bonnes affaires</small><b>Promos</b><h3>Toutes les réductions</h3><span className="btn btn-light">Voir <ArrowRight size={14} /></span></Link>
-        )}
-        <Link to="/boutique?sort=new" className="hm-promo yellow">
-          <small>Chaque semaine</small>
-          <b>Nouveautés</b>
-          <h3>Mode, maison, beauté, sport et high-tech</h3>
-          <span className="btn btn-dark">Découvrir <ArrowRight size={14} /></span>
-        </Link>
-      </section>
-    </div>
-  );
+  return <div className="home">{H.sections.filter((x) => x.on).map((x) => sections[x.id]?.())}</div>;
 }

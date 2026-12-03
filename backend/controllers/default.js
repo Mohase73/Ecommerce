@@ -38,7 +38,17 @@ function photo($) {
 	$.filefs('photos', id);
 }
 
-// React Router handles client-side routes: always return the built index.html
+// React Router handles client-side routes: always return the built index.html.
+// Read from disk on each request and never cached, so a new frontend build shows up immediately
+// (the hashed /assets/* files keep their long cache).
 function spa($) {
-	$.file(PATH.public('index.html'));
+	require('fs').readFile(PATH.public('index.html'), 'utf8', function(err, html) {
+		if (err) {
+			$.invalid(404);
+			return;
+		}
+		$.response.headers['cache-control'] = 'no-cache, no-store, must-revalidate';
+		$.response.headers.expires = '0';
+		$.html(html);
+	});
 }

@@ -22,3 +22,20 @@ NEWACTION('Settings|save', {
 		$.success();
 	}
 });
+
+// Contenu du site public (textes, sections de l'accueil, avantages, à propos…), stocké en JSON
+NEWACTION('Site|save', {
+	input: '*data:String',
+	route: '+API /api/',
+	action: async function($, model) {
+		var data;
+		try { data = JSON.parse(model.data); } catch (e) { data = null; }
+		if (!data || typeof data !== 'object' || Array.isArray(data) || model.data.length > 200000) {
+			$.invalid('Contenu invalide');
+			return;
+		}
+		await DATA.query("INSERT INTO tbl_setting (id, value, dtupdated) VALUES ('site', $1, timezone('utc', now())) ON CONFLICT (id) DO UPDATE SET value=EXCLUDED.value, dtupdated=EXCLUDED.dtupdated;", [JSON.stringify(data)]).promise($);
+		MAIN.settings = null;
+		$.success();
+	}
+});

@@ -551,3 +551,25 @@ a.arank:hover b { color: var(--a-accent); }
 .amodal-body { overflow-y: auto; flex: 1; min-height: 0; }
 .amodal-foot { position: static; }
 .amodal-bg { align-items: center; }
+
+/* Admin → Site public */
+.ase-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 18px; }
+.ase-tabs button { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--a-muted); background: var(--a-panel); border: 1px solid var(--a-line); }
+.ase-tabs button.active { background: var(--a-ink); color: #fff; border-color: var(--a-ink); }
+.ase-reset { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--a-muted); }
+.ase-reset:hover { color: var(--a-ink); }
+.ase-list { display: flex; flex-direction: column; gap: 6px; }
+.ase-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--a-line); border-radius: 10px; background: var(--a-panel); }
+.ase-row.off { opacity: 0.55; }
+.ase-row b { flex: 1; font-size: 13px; font-weight: 600; }
+.ase-row input { flex: 1; height: 30px; }
+.ase-num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--a-line2); font-size: 11px; font-weight: 600; flex: none; }
+.ase-item { display: grid; grid-template-columns: 130px 1fr 1.4fr auto auto; gap: 6px; align-items: center; }
+.ase-item.two { grid-template-columns: 1fr 1.6fr auto auto; }
+.ase-item input, .ase-item select, .ase-row input { min-width: 0; padding: 0 10px; height: 34px; border: 1px solid var(--a-line); border-radius: 8px; font-size: 13px; background: #fff; }
+.ase-logo { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border: 1px dashed var(--a-line); border-radius: 10px; }
+.ase-logo img { height: 30px; }
+.ase-logo b { font-size: 20px; font-weight: 700; color: #0b0f1a; }
+.ase-logo em { font-style: normal; color: #1e6bff; }
+.aswitch-line { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+@media (max-width: 720px) { .ase-item, .ase-item.two { grid-template-columns: 1fr 1fr; } }

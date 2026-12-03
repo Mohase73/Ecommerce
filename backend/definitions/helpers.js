@@ -58,6 +58,8 @@ FUNC.public_settings = function(s) {
 		obj[key] = s[key] || '';
 	obj.freeshipping = +obj.freeshipping || 0;
 	obj.shippingfee = +obj.shippingfee || 0;
+	// Contenu du site public modifié dans Admin → Site public (seulement les changements ; défauts côté front)
+	try { obj.site = s.site ? JSON.parse(s.site) : {}; } catch (e) { obj.site = {}; }
 	return obj;
 };
 

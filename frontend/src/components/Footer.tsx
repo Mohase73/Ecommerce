@@ -1,64 +1,57 @@
 import { Link } from 'react-router-dom';
-import { RotateCcw, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowUp, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
-import { useApi } from '../utils/useApi';
-import type { Category } from '../types';
-import { money } from '../utils/format';
 import NewsletterForm from './NewsletterForm';
 
 export default function Footer() {
-  const { settings } = useSettings();
-  const { data: categories } = useApi<Category[]>('Catalog|categories');
+  const { settings, site } = useSettings();
+  const f = site.footer;
+  const tel = settings.phone.replace(/\s/g, '');
+  const cards = [
+    settings.address && { icon: <MapPin size={18} />, label: 'Adresse', value: settings.address, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}` },
+    settings.phone && { icon: <Phone size={18} />, label: 'Téléphone', value: settings.phone, href: `tel:${tel}` },
+    settings.whatsapp && { icon: <MessageCircle size={18} />, label: 'WhatsApp', value: 'Écrire', href: `https://wa.me/${settings.whatsapp}` },
+    settings.email && { icon: <Mail size={18} />, label: 'E-mail', value: settings.email, href: `mailto:${settings.email}` },
+    settings.hours && { icon: <Clock size={18} />, label: 'Horaires', value: settings.hours, href: '' },
+  ].filter(Boolean) as { icon: React.ReactNode; label: string; value: string; href: string }[];
+
   return (
-    <footer className="footer">
-      <div className="container perks">
-        {[
-          { icon: Truck, t: 'Livraison rapide', d: settings.freeshipping ? `Offerte dès ${money(settings.freeshipping)}` : 'En 24/48 h' },
-          { icon: Wallet, t: 'Paiement à la livraison', d: 'Espèces ou mobile money' },
-          { icon: RotateCcw, t: 'Retours faciles', d: 'Sous 7 jours' },
-          { icon: ShieldCheck, t: 'Qualité contrôlée', d: 'Articles neufs et vérifiés' },
-        ].map((p) => (
-          <div key={p.t} className="perk">
-            <span className="perk-icon"><p.icon size={18} /></span>
-            <div><b>{p.t}</b><span>{p.d}</span></div>
-          </div>
-        ))}
+    <footer className="ft">
+      {/* 1. Inscription aux offres */}
+      <div className="container">
+        <motion.div className="ft-news" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
+          <div className="ft-news-text"><b>{f.newsletter}</b></div>
+          <NewsletterForm />
+        </motion.div>
       </div>
-      <div className="footer-main">
-        <div className="container footer-top">
-          <div className="footer-brand">
-            <Link to="/" className="logo"><img src="/logo-mark.png" alt="" /><span>Digital <em>store</em></span></Link>
-            <p>{settings.tagline || 'Tout ce dont vous avez besoin, au même endroit.'}</p>
-            <div className="footer-news">
-              <b>Offres et nouveautés en avant-première</b>
-              <NewsletterForm />
-            </div>
+
+      <div className="ft-main">
+        <div className="container ft-row">
+          <div className="ft-id">
+            <Link to="/" className="logo">
+              {site.brand.logo && <img src={site.brand.logo} alt="" />}
+              <span>{site.brand.name1} <em>{site.brand.name2}</em></span>
+            </Link>
+            <h4>{f.col3}</h4>
           </div>
-          <div className="footer-cols">
-            <div>
-              <h4>Rayons</h4>
-              {categories?.slice(0, 9).map((c) => <Link key={c.id} to={`/boutique?cat=${c.slug}`}>{c.name}</Link>)}
-            </div>
-            <div>
-              <h4>Boutique</h4>
-              <Link to="/boutique?sort=new">Nouveautés</Link>
-              <Link to="/boutique?sale=1">Promotions</Link>
-              <Link to="/panier">Mon panier</Link>
-              <Link to="/a-propos">À propos</Link>
-              <Link to="/contact">Contact & aide</Link>
-            </div>
-            <div>
-              <h4>Nous trouver</h4>
-              <span>{settings.address}</span>
-              <span>{settings.phone}</span>
-              <span>{settings.email}</span>
-              <span>{settings.hours}</span>
-            </div>
+          <div className="ft-cards">
+            {cards.map((c) => {
+              const inner = <><i>{c.icon}</i><span><small>{c.label}</small><b>{c.value}</b></span></>;
+              return c.href
+                ? <a key={c.label} href={c.href} className="ft-card" {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{inner}</a>
+                : <div key={c.label} className="ft-card">{inner}</div>;
+            })}
           </div>
         </div>
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} {settings.storename}. Tous droits réservés.</span>
-          <Link to="/admin">Espace admin</Link>
+
+        {/* 5. Barre du bas */}
+        <div className="container ft-bottom">
+          <span>© {new Date().getFullYear()} {settings.storename || f.company.name}</span>
+          <div className="ft-end">
+            {f.admin && <Link to="/admin">Espace admin</Link>}
+            <button className="ft-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Haut de page"><ArrowUp size={15} /></button>
+          </div>
         </div>
       </div>
     </footer>

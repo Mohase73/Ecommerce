@@ -71,6 +71,7 @@ export interface Settings {
   herosubtitle: string;
   heroimage: string;
   herocta: string;
+  site?: unknown;
 }
 
 export type OrderStatus = 'new' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';

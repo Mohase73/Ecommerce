@@ -1,6 +1,6 @@
 {
-	"pid": 2614329,
-	"date": "2026-12-03T00:46:38.318Z",
+	"pid": 4154527,
+	"date": "2026-12-03T12:01:41.027Z",
 	"stats": [
 		{
 			"id": "",
@@ -10,37 +10,37 @@
 				"build": 5020,
 				"app": "1.0.0"
 			},
-			"pid": 2614329,
+			"pid": 4154527,
 			"mode": "release",
 			"overload": 0,
 			"app": {
 				"name": "Digital Store"
 			},
-			"date": "2026-12-03T00:50:38.711Z",
-			"memory": 14.9,
-			"rm": 0,
-			"fm": 0,
+			"date": "2026-12-03T12:10:41.522Z",
+			"memory": 14.43,
+			"rm": 7,
+			"fm": 4,
 			"wm": 0,
 			"em": 0,
 			"mm": 0,
-			"om": 0,
+			"om": 2,
 			"dm": 0,
-			"um": 0,
+			"um": 0.008,
 			"pm": 0,
 			"sm": 0,
 			"cm": 0,
-			"dbrm": 0,
+			"dbrm": 7,
 			"dbwm": 0,
 			"usage": 0,
-			"requests": 99,
+			"requests": 95,
 			"pending": 0,
 			"external": 0,
 			"errors": 0,
 			"timeouts": 0,
 			"online": 0,
-			"uptime": 4,
-			"download": 0.002,
-			"upload": 0.101
+			"uptime": 9,
+			"download": 0.001,
+			"upload": 0.07
 		}
 	]
 }

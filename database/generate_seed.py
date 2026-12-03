@@ -189,7 +189,7 @@ out.append(f"INSERT INTO tbl_promotion (id, name, kind, percent, scope, category
 BANNERS = [
 	('demo-bn1', 'slide', 'Jusqu’à -15 % sur la maison', 'Fauteuils, luminaires, vaisselle : de quoi réinventer votre intérieur, à prix doux.', U(51), 'Voir les soldes', '/boutique?promo=demo-soldes-maison', None, 'light', 1),
 	('demo-bn2', 'slide', 'Le meilleur de la tech, livré en 24 h', 'Smartphones, audio, ordinateurs et gaming, garantis et payables à la livraison.', U('1517336714731-489689fd1ca8'), 'Explorer le high-tech', '/boutique?cat=high-tech', None, 'dark', 2),
-	('demo-bn3', 'slide', '-10 % sur votre première commande', 'Mode, beauté, sport, enfants… faites-vous plaisir avec le code de bienvenue.', U(25), 'Je découvre', '/boutique', 'BIENVENUE10', 'blue', 3),
+	('demo-bn3', 'slide', 'La mode de la saison', 'Robes, ensembles et accessoires : des pièces faciles à porter, au juste prix.', U('1572804013309-59a88b7e92f1'), 'Voir la mode femme', '/boutique?cat=femme', None, 'dark', 3),
 ]
 for bid, kind, title, sub, image, cta, url, code, theme, order in BANNERS:
 	out.append(f"INSERT INTO tbl_banner (id, kind, title, subtitle, image, cta, url, code, theme, sortindex, isactive, countclicks) VALUES ({q(bid)}, {q(kind)}, {q(title)}, {q(sub)}, {q(image)}, {q(cta)}, {q(url)}, {q(code)}, {q(theme)}, {order}, TRUE, {rnd.randint(20, 140)});")

@@ -19,7 +19,7 @@ export default function Contact() {
     try {
       await apiRequest('Contact|send', form);
       setForm(empty);
-      setState({ ok: true, msg: 'Message envoyé ! Nous vous répondons très vite.' });
+      setState({ ok: true, msg: 'Message envoyé !' });
     } catch (err) {
       setState({ ok: false, msg: extractErrorMessage(err) });
     }
@@ -31,7 +31,6 @@ export default function Contact() {
         <Reveal className="contact-info">
           <span className="kicker">Contact</span>
           <h1 className="display">Parlons-en</h1>
-          <p>Une question sur un article, une taille, une commande ? Notre équipe vous répond du lundi au samedi.</p>
           <dl>
             <dt>Boutique</dt><dd>{settings.address}</dd>
             <dt>Téléphone</dt><dd>{settings.phone}</dd>
