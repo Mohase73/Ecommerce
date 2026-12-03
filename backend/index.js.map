@@ -1,0 +1,214 @@
+{
+	"routes": [
+		{
+			"method": "GET",
+			"url": "/health"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Admin|login",
+			"input": "*email:Email, *password:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Admin|me"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Admin|stats"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Products|list"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Products|save",
+			"input": "id:String, *categoryid:String, *name:String, slug:String, brand:String, summary:String, description:String, *image:String, gallery:[String], badge:String, *price:Number, oldprice:Number, rating:Number, countreviews:Number, stock:Number, isfeatured:Boolean, ispublished:Boolean"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Products|remove",
+			"input": "*id:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Categories|list"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Categories|save",
+			"input": "id:String, *name:String, slug:String, icon:String, image:String, description:String, sortindex:Number"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Categories|remove",
+			"input": "*id:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Messages|list"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Messages|read",
+			"input": "*id:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Messages|remove",
+			"input": "*id:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"auth": 1,
+			"id": "Subscribers|list"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Catalog|categories"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Catalog|products",
+			"input": "search:String, category:String, brand:String, sort:{popular|new|price_asc|price_desc|rating}, minprice:Number, maxprice:Number, featured:Boolean, limit:Number"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Catalog|product",
+			"input": "*slug:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Catalog|brands"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Contact|send",
+			"input": "*name:String, *email:Email, phone:String, subject:String, *body:String"
+		},
+		{
+			"method": "API",
+			"url": "/api/",
+			"id": "Newsletter|subscribe",
+			"input": "*email:Email"
+		},
+		{
+			"method": "GET",
+			"url": "/*"
+		}
+	],
+	"plugins": [
+		{
+			"id": "admin",
+			"name": "@(Admin)"
+		},
+		{
+			"id": "catalog",
+			"name": "@(Catalog)"
+		},
+		{
+			"id": "contact",
+			"name": "@(Contact)"
+		}
+	],
+	"actions": [
+		{
+			"name": "Admin|login",
+			"input": "*email:Email, *password:String"
+		},
+		{
+			"name": "Admin|me"
+		},
+		{
+			"name": "Admin|stats"
+		},
+		{
+			"name": "Products|list"
+		},
+		{
+			"name": "Products|save",
+			"input": "id:String, *categoryid:String, *name:String, slug:String, brand:String, summary:String, description:String, *image:String, gallery:[String], badge:String, *price:Number, oldprice:Number, rating:Number, countreviews:Number, stock:Number, isfeatured:Boolean, ispublished:Boolean"
+		},
+		{
+			"name": "Products|remove",
+			"input": "*id:String"
+		},
+		{
+			"name": "Categories|list"
+		},
+		{
+			"name": "Categories|save",
+			"input": "id:String, *name:String, slug:String, icon:String, image:String, description:String, sortindex:Number"
+		},
+		{
+			"name": "Categories|remove",
+			"input": "*id:String"
+		},
+		{
+			"name": "Messages|list"
+		},
+		{
+			"name": "Messages|read",
+			"input": "*id:String"
+		},
+		{
+			"name": "Messages|remove",
+			"input": "*id:String"
+		},
+		{
+			"name": "Subscribers|list"
+		},
+		{
+			"name": "Catalog|categories"
+		},
+		{
+			"name": "Catalog|products",
+			"input": "search:String, category:String, brand:String, sort:{popular|new|price_asc|price_desc|rating}, minprice:Number, maxprice:Number, featured:Boolean, limit:Number"
+		},
+		{
+			"name": "Catalog|product",
+			"input": "*slug:String"
+		},
+		{
+			"name": "Catalog|brands"
+		},
+		{
+			"name": "Contact|send",
+			"input": "*name:String, *email:Email, phone:String, subject:String, *body:String"
+		},
+		{
+			"name": "Newsletter|subscribe",
+			"input": "*email:Email"
+		}
+	]
+}
